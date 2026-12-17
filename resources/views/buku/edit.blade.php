@@ -15,10 +15,29 @@
 
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                {{-- TODO 8: Tambahkan atribut enctype="multipart/form-data" pada form di bawah ini --}}
-                <form action="{{ route('buku.update', $buku->id) }}" method="POST">
+                <form action="{{ route('buku.update', $buku->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold d-block">Sampul Saat Ini</label>
+                        @if($buku->cover)
+                            <img src="{{ asset('storage/' . $buku->cover) }}" alt="Sampul {{ $buku->judul }}" class="img-thumbnail mb-2" style="max-height: 160px;">
+                        @else
+                            <p class="text-muted small">Belum ada sampul buku.</p>
+                        @endif
+
+                        <label for="cover" class="form-label fw-semibold d-block mt-2">Ganti Sampul (Opsional)</label>
+                        <input type="file" class="form-control @error('cover') is-invalid @enderror" id="cover" name="cover" accept="image/*" onchange="previewImage(event)">
+                        <small class="text-muted">Biarkan kosong jika tidak ingin mengubah sampul. Format: JPG, JPEG, PNG. Maksimal: 2 MB.</small>
+                        @error('cover')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="mt-2">
+                            <img id="imagePreview" src="#" alt="Pratinjau Sampul Baru" class="img-thumbnail d-none" style="max-height: 160px;">
+                        </div>
+                    </div>
 
                     <div class="mb-3">
                         <label for="judul" class="form-label fw-semibold">Judul Buku <span class="text-danger">*</span></label>
@@ -64,8 +83,6 @@
                         </div>
                     </div>
 
-                    {{-- TODO 8: Tampilkan gambar sampul saat ini ($buku->cover) dan sediakan input file untuk mengganti sampul --}}
-
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('buku.index') }}" class="btn btn-light border px-4">Batal</a>
                         <button type="submit" class="btn btn-primary px-4">
@@ -78,4 +95,3 @@
     </div>
 </div>
 @endsection
-

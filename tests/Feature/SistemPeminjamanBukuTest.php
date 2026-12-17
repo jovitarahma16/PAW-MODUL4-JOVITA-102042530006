@@ -97,6 +97,26 @@ class SistemPeminjamanBukuTest extends TestCase
         $response->assertSessionHasErrors(['judul', 'penulis', 'penerbit', 'tahun_terbit', 'stok']);
     }
 
+    public function test_book_create_and_edit_forms_include_cover_uploads_as_multipart(): void
+    {
+        $buku = Buku::create([
+            'judul' => 'Buku Sampul',
+            'penulis' => 'Penulis',
+            'penerbit' => 'Penerbit',
+            'tahun_terbit' => 2024,
+            'stok' => 1,
+        ]);
+        $formPattern = '/<form\b(?=[^>]*enctype="multipart\/form-data")[^>]*>.*?name="cover".*?<\/form>/s';
+
+        $createResponse = $this->actingAs($this->admin)->get('/buku/create');
+        $createResponse->assertOk();
+        $this->assertMatchesRegularExpression($formPattern, $createResponse->getContent());
+
+        $editResponse = $this->actingAs($this->admin)->get("/buku/{$buku->id}/edit");
+        $editResponse->assertOk();
+        $this->assertMatchesRegularExpression($formPattern, $editResponse->getContent());
+    }
+
     public function test_admin_can_view_books_list_and_detail(): void
     {
         $buku = Buku::create([
